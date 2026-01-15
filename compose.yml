@@ -1,0 +1,42 @@
+services:
+  amneziawg-minecraft:
+    build: .
+    image: amneziawg
+    container_name: amneziawg-minecraft
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    volumes:
+      - ./wg0.conf:/etc/amnezia/wg0.conf
+      - ./startup.sh:/etc/amnezia/startup.sh
+    networks:
+      awg-net:
+        ipv4_address: 172.20.0.10
+    command: ["bash /etc/amnezia/startup.sh"]
+    restart: unless-stopped
+  
+  server-minecraft:
+    image: itzg/minecraft-server
+    container_name: server-minecraft
+    environment:
+      EULA: "true"
+      VERSION: "1.21.9"
+      ONLINE_MODE: "false"
+      TYPE: "PAPER"
+    volumes:
+      - ./data:/data
+    networks:
+      awg-net:
+        ipv4_address: 172.20.0.11
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+  
+networks:
+  awg-net:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.20.0.0/24
+        - gateway: 172.20.0.1
+
